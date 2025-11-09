@@ -26,12 +26,12 @@ describe('CartService', () => {
       expect(cart.cartId).toMatch(/^cart_/);
       expect(cart.items).toHaveLength(0);
       expect(cart.totalAmount).toBe(0);
-      expect(cartStore.has(cart.cartId)).toBe(true);
+      expect(await cartStore.has(cart.cartId)).toBe(true);
     });
 
     it('should store cart metadata', async () => {
       const cart = await cartService.createCart();
-      const metadata = cartStore.get(cart.cartId);
+      const metadata = await cartStore.get(cart.cartId);
 
       expect(metadata).toBeDefined();
       expect(metadata?.cartId).toBe(cart.cartId);
@@ -170,14 +170,14 @@ describe('CartService', () => {
 
     it('should update last accessed timestamp', async () => {
       const cart = await cartService.createCart();
-      const originalMetadata = cartStore.get(cart.cartId);
+      const originalMetadata = await cartStore.get(cart.cartId);
       const originalTime = originalMetadata!.lastAccessedAt;
 
       await new Promise((resolve) => setTimeout(resolve, 10));
 
       await cartService.getCart(cart.cartId);
 
-      const updatedMetadata = cartStore.get(cart.cartId);
+      const updatedMetadata = await cartStore.get(cart.cartId);
       expect(updatedMetadata!.lastAccessedAt.getTime()).toBeGreaterThan(
         originalTime.getTime()
       );
@@ -322,7 +322,7 @@ describe('CartService', () => {
 
       await cartService.clearCart(cart.cartId);
 
-      expect(cartStore.has(cart.cartId)).toBe(false);
+      expect(await cartStore.has(cart.cartId)).toBe(false);
     });
 
     it('should throw CartNotFoundError for non-existent cart', async () => {
@@ -335,11 +335,11 @@ describe('CartService', () => {
       const cart = await cartService.createCart();
 
       // Manually delete from Salesforce but keep in store
-      salesforceClient.deleteCart(cart.cartId);
+      await salesforceClient.deleteCart(cart.cartId);
 
       // Should not throw, should just clean up store
       await expect(cartService.clearCart(cart.cartId)).resolves.not.toThrow();
-      expect(cartStore.has(cart.cartId)).toBe(false);
+      expect(await cartStore.has(cart.cartId)).toBe(false);
     });
   });
 

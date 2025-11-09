@@ -32,7 +32,7 @@ export class SalesforceCartClient {
   /**
    * Creates a new cart in Salesforce with an active context
    */
-  createCart(cartId: string): Cart {
+  async createCart(cartId: string): Promise<Cart> {
     const now = new Date();
     const cartData: SalesforceCartData = {
       cartId,
@@ -57,7 +57,7 @@ export class SalesforceCartClient {
    * @throws {ContextExpiredError} if the cart's context has expired
    * @throws {CartNotFoundError} if the cart doesn't exist
    */
-  addItemToCart(cartId: string, item: CartItemProps): Cart {
+  async addItemToCart(cartId: string, item: CartItemProps): Promise<Cart> {
     const cartData = this.storage.get(cartId);
 
     if (!cartData) {
@@ -92,7 +92,7 @@ export class SalesforceCartClient {
    * @throws {ContextExpiredError} if the cart's context has expired
    * @throws {CartNotFoundError} if the cart doesn't exist
    */
-  getCartById(cartId: string): Cart {
+  async getCartById(cartId: string): Promise<Cart> {
     const cartData = this.storage.get(cartId);
 
     if (!cartData) {
@@ -114,11 +114,11 @@ export class SalesforceCartClient {
    * @throws {ContextExpiredError} if the cart's context has expired
    * @throws {CartNotFoundError} if the cart doesn't exist
    */
-  updateItemQuantity(
+  async updateItemQuantity(
     cartId: string,
     itemId: string,
     quantity: number
-  ): Cart {
+  ): Promise<Cart> {
     const cartData = this.storage.get(cartId);
 
     if (!cartData) {
@@ -148,7 +148,7 @@ export class SalesforceCartClient {
    * @throws {ContextExpiredError} if the cart's context has expired
    * @throws {CartNotFoundError} if the cart doesn't exist
    */
-  removeItemFromCart(cartId: string, itemId: string): Cart {
+  async removeItemFromCart(cartId: string, itemId: string): Promise<Cart> {
     const cartData = this.storage.get(cartId);
 
     if (!cartData) {
@@ -177,7 +177,7 @@ export class SalesforceCartClient {
    * Deletes a cart from Salesforce storage
    * @throws {CartNotFoundError} if the cart doesn't exist
    */
-  deleteCart(cartId: string): void {
+  async deleteCart(cartId: string): Promise<void> {
     if (!this.storage.has(cartId)) {
       throw new CartNotFoundError(cartId);
     }
@@ -190,7 +190,7 @@ export class SalesforceCartClient {
    * Re-establishes the session and returns the persisted cart data
    * @throws {CartNotFoundError} if the cart doesn't exist in storage
    */
-  refreshContext(cartId: string): Cart {
+  async refreshContext(cartId: string): Promise<Cart> {
     const cartData = this.storage.get(cartId);
 
     if (!cartData) {

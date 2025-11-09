@@ -35,10 +35,10 @@ export class CartService {
     const cartId = this.generateCartId();
 
     // Create cart in Salesforce
-    const cart = this.salesforceClient.createCart(cartId);
+    const cart = await this.salesforceClient.createCart(cartId);
 
     // Save metadata
-    this.cartStore.save({
+    await this.cartStore.save({
       cartId,
       salesforceCartId: cartId,
       lastAccessedAt: new Date(),
@@ -54,7 +54,7 @@ export class CartService {
   async addItem(cartId: string, request: AddItemRequest): Promise<Cart> {
     this.validateAddItemRequest(request);
 
-    const metadata = this.cartStore.get(cartId);
+    const metadata = await this.cartStore.get(cartId);
     if (!metadata) {
       throw new CartNotFoundError(cartId);
     }
@@ -69,8 +69,8 @@ export class CartService {
     });
 
     try {
-      const cart = this.salesforceClient.addItemToCart(cartId, cartItem.toJSON());
-      this.cartStore.updateLastAccessed(cartId);
+      const cart = await this.salesforceClient.addItemToCart(cartId, cartItem.toJSON());
+      await this.cartStore.updateLastAccessed(cartId);
       return cart;
     } catch (error) {
       if (error instanceof ContextExpiredError) {
@@ -89,14 +89,14 @@ export class CartService {
    * Handles context expiry by refreshing if needed
    */
   async getCart(cartId: string): Promise<Cart> {
-    const metadata = this.cartStore.get(cartId);
+    const metadata = await this.cartStore.get(cartId);
     if (!metadata) {
       throw new CartNotFoundError(cartId);
     }
 
     try {
-      const cart = this.salesforceClient.getCartById(cartId);
-      this.cartStore.updateLastAccessed(cartId);
+      const cart = await this.salesforceClient.getCartById(cartId);
+      await this.cartStore.updateLastAccessed(cartId);
       return cart;
     } catch (error) {
       if (error instanceof ContextExpiredError) {
@@ -126,18 +126,18 @@ export class CartService {
       throw new InvalidItemError('Quantity must be an integer');
     }
 
-    const metadata = this.cartStore.get(cartId);
+    const metadata = await this.cartStore.get(cartId);
     if (!metadata) {
       throw new CartNotFoundError(cartId);
     }
 
     try {
-      const cart = this.salesforceClient.updateItemQuantity(
+      const cart = await this.salesforceClient.updateItemQuantity(
         cartId,
         itemId,
         quantity
       );
-      this.cartStore.updateLastAccessed(cartId);
+      await this.cartStore.updateLastAccessed(cartId);
       return cart;
     } catch (error) {
       if (error instanceof ContextExpiredError) {
@@ -160,14 +160,14 @@ export class CartService {
    * Handles context expiry by refreshing if needed
    */
   async removeItem(cartId: string, itemId: string): Promise<Cart> {
-    const metadata = this.cartStore.get(cartId);
+    const metadata = await this.cartStore.get(cartId);
     if (!metadata) {
       throw new CartNotFoundError(cartId);
     }
 
     try {
-      const cart = this.salesforceClient.removeItemFromCart(cartId, itemId);
-      this.cartStore.updateLastAccessed(cartId);
+      const cart = await this.salesforceClient.removeItemFromCart(cartId, itemId);
+      await this.cartStore.updateLastAccessed(cartId);
       return cart;
     } catch (error) {
       if (error instanceof ContextExpiredError) {
@@ -188,18 +188,18 @@ export class CartService {
    * Clears (deletes) a cart
    */
   async clearCart(cartId: string): Promise<void> {
-    const metadata = this.cartStore.get(cartId);
+    const metadata = await this.cartStore.get(cartId);
     if (!metadata) {
       throw new CartNotFoundError(cartId);
     }
 
     try {
-      this.salesforceClient.deleteCart(cartId);
-      this.cartStore.delete(cartId);
+      await this.salesforceClient.deleteCart(cartId);
+      await this.cartStore.delete(cartId);
     } catch (error) {
       if (error instanceof CartNotFoundError) {
         // If cart doesn't exist in Salesforce, still remove from our store
-        this.cartStore.delete(cartId);
+        await this.cartStore.delete(cartId);
       } else {
         throw error;
       }
@@ -211,19 +211,19 @@ export class CartService {
    */
   private async handleContextExpiryAndRetry<T>(
     cartId: string,
-    operation: () => T
+    operation: () => Promise<T>
   ): Promise<T> {
     try {
       // Refresh the Salesforce context
-      this.salesforceClient.refreshContext(cartId);
-      this.cartStore.updateLastAccessed(cartId);
+      await this.salesforceClient.refreshContext(cartId);
+      await this.cartStore.updateLastAccessed(cartId);
 
       // Retry the operation
-      return operation();
+      return await operation();
     } catch (error) {
       if (error instanceof CartNotFoundError) {
         // Cart was deleted from Salesforce storage
-        this.cartStore.delete(cartId);
+        await this.cartStore.delete(cartId);
       }
       throw error;
     }

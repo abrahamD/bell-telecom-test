@@ -19,7 +19,7 @@ export class InMemoryCartStore {
   /**
    * Saves cart metadata
    */
-  save(metadata: CartMetadata): void {
+  async save(metadata: CartMetadata): Promise<void> {
     this.store.set(metadata.cartId, {
       ...metadata,
       lastAccessedAt: new Date(metadata.lastAccessedAt),
@@ -29,28 +29,28 @@ export class InMemoryCartStore {
   /**
    * Gets cart metadata by cartId
    */
-  get(cartId: string): CartMetadata | undefined {
+  async get(cartId: string): Promise<CartMetadata | undefined> {
     return this.store.get(cartId);
   }
 
   /**
    * Checks if a cart exists
    */
-  has(cartId: string): boolean {
+  async has(cartId: string): Promise<boolean> {
     return this.store.has(cartId);
   }
 
   /**
    * Deletes cart metadata
    */
-  delete(cartId: string): boolean {
+  async delete(cartId: string): Promise<boolean> {
     return this.store.delete(cartId);
   }
 
   /**
    * Updates the last accessed timestamp for a cart
    */
-  updateLastAccessed(cartId: string): void {
+  async updateLastAccessed(cartId: string): Promise<void> {
     const metadata = this.store.get(cartId);
     if (metadata) {
       metadata.lastAccessedAt = new Date();
@@ -60,14 +60,14 @@ export class InMemoryCartStore {
   /**
    * Clears all cart metadata (useful for testing)
    */
-  clear(): void {
+  async clear(): Promise<void> {
     this.store.clear();
   }
 
   /**
    * Gets all cart IDs (useful for testing)
    */
-  getAllCartIds(): string[] {
+  async getAllCartIds(): Promise<string[]> {
     return Array.from(this.store.keys());
   }
 }
