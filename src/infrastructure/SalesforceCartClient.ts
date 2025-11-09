@@ -21,12 +21,12 @@ export interface SalesforceCartClientConfig {
  */
 export class SalesforceCartClient {
   private readonly storage: Map<string, SalesforceCartData>;
-  private readonly contextExpiryMs: number;
+  private readonly contextExpiryMinutes: number;
 
   constructor(config: SalesforceCartClientConfig = {}) {
     this.storage = new Map();
     // Default to 15 minutes of inactivity before context expires
-    this.contextExpiryMs = (config.contextExpiryMinutes || 15) * 60 * 1000;
+    this.contextExpiryMinutes = (config.contextExpiryMinutes || 15) * 60 * 1000;
   }
 
   /**
@@ -39,7 +39,7 @@ export class SalesforceCartClient {
       items: [],
       createdAt: now,
       lastAccessedAt: now,
-      contextExpiresAt: new Date(now.getTime() + this.contextExpiryMs),
+      contextExpiresAt: new Date(now.getTime() + this.contextExpiryMinutes),
     };
 
     this.storage.set(cartId, cartData);
@@ -82,7 +82,7 @@ export class SalesforceCartClient {
     // Update access time and extend context
     const now = new Date();
     cartData.lastAccessedAt = now;
-    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMs);
+    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMinutes);
 
     return this.cartDataToCart(cartData);
   }
@@ -104,7 +104,7 @@ export class SalesforceCartClient {
     // Update access time and extend context
     const now = new Date();
     cartData.lastAccessedAt = now;
-    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMs);
+    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMinutes);
 
     return this.cartDataToCart(cartData);
   }
@@ -138,7 +138,7 @@ export class SalesforceCartClient {
     // Update access time and extend context
     const now = new Date();
     cartData.lastAccessedAt = now;
-    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMs);
+    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMinutes);
 
     return this.cartDataToCart(cartData);
   }
@@ -168,7 +168,7 @@ export class SalesforceCartClient {
     // Update access time and extend context
     const now = new Date();
     cartData.lastAccessedAt = now;
-    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMs);
+    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMinutes);
 
     return this.cartDataToCart(cartData);
   }
@@ -200,7 +200,7 @@ export class SalesforceCartClient {
     // Re-establish context with new expiry time
     const now = new Date();
     cartData.lastAccessedAt = now;
-    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMs);
+    cartData.contextExpiresAt = new Date(now.getTime() + this.contextExpiryMinutes);
 
     return this.cartDataToCart(cartData);
   }
