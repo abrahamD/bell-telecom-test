@@ -1,0 +1,574 @@
+{
+  "info": {
+    "name": "Bell Telecom Shopping Cart API",
+    "description": "API for managing telecom shopping carts with devices, mobile plans, and accessories",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "cartId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId3",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response has cart data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('cartId');",
+              "    pm.expect(jsonData).to.have.property('items');",
+              "    pm.expect(jsonData).to.have.property('totalAmount');",
+              "    pm.expect(jsonData).to.have.property('createdAt');",
+              "    pm.expect(jsonData).to.have.property('lastAccessedAt');",
+              "});",
+              "",
+              "pm.test(\"Cart is empty\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.items).to.be.an('array').that.is.empty;",
+              "    pm.expect(jsonData.totalAmount).to.equal(0);",
+              "});",
+              "",
+              "// Save cartId for subsequent requests",
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"cartId\", jsonData.cartId);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts"]
+        },
+        "description": "Creates a new shopping cart and returns the cart ID"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get Cart (Empty)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cart is empty\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.items).to.be.an('array').that.is.empty;",
+              "    pm.expect(jsonData.totalAmount).to.equal(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}"]
+        },
+        "description": "Retrieves cart details by cart ID"
+      },
+      "response": []
+    },
+    {
+      "name": "3. Add Device to Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cart has one item\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.items).to.have.lengthOf(1);",
+              "});",
+              "",
+              "pm.test(\"Device added correctly\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    var item = jsonData.items[0];",
+              "    pm.expect(item.productName).to.equal('iPhone 15 Pro');",
+              "    pm.expect(item.productType).to.equal('DEVICE');",
+              "    pm.expect(item.price).to.equal(999.99);",
+              "    pm.expect(item.quantity).to.equal(1);",
+              "});",
+              "",
+              "pm.test(\"Total amount calculated correctly\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.totalAmount).to.equal(999.99);",
+              "});",
+              "",
+              "// Save itemId for subsequent requests",
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.items.length > 0) {",
+              "        pm.collectionVariables.set(\"itemId1\", jsonData.items[0].itemId);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productName\": \"iPhone 15 Pro\",\n  \"productType\": \"DEVICE\",\n  \"price\": 999.99,\n  \"quantity\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}", "items"]
+        },
+        "description": "Adds a device (iPhone) to the cart"
+      },
+      "response": []
+    },
+    {
+      "name": "4. Add Mobile Plan to Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cart has two items\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.items).to.have.lengthOf(2);",
+              "});",
+              "",
+              "pm.test(\"Total amount is correct\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.totalAmount).to.equal(1074.99);",
+              "});",
+              "",
+              "// Save itemId2",
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.items.length > 1) {",
+              "        pm.collectionVariables.set(\"itemId2\", jsonData.items[1].itemId);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productName\": \"5G Unlimited Plan\",\n  \"productType\": \"MOBILE_PLAN\",\n  \"price\": 75.00,\n  \"quantity\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}", "items"]
+        },
+        "description": "Adds a mobile plan to the cart"
+      },
+      "response": []
+    },
+    {
+      "name": "5. Add Accessories to Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cart has three items\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.items).to.have.lengthOf(3);",
+              "});",
+              "",
+              "pm.test(\"Total amount is correct\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    // 999.99 + 75.00 + (29.99 * 2) = 1134.97",
+              "    pm.expect(jsonData.totalAmount).to.equal(1134.97);",
+              "});",
+              "",
+              "// Save itemId3",
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.items.length > 2) {",
+              "        pm.collectionVariables.set(\"itemId3\", jsonData.items[2].itemId);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productName\": \"Phone Case\",\n  \"productType\": \"ACCESSORY\",\n  \"price\": 29.99,\n  \"quantity\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}", "items"]
+        },
+        "description": "Adds accessories (2 phone cases) to the cart"
+      },
+      "response": []
+    },
+    {
+      "name": "6. Get Cart (With Items)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cart has three items\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.items).to.have.lengthOf(3);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}"]
+        },
+        "description": "Retrieves cart with all added items"
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Item Quantity",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Quantity updated correctly\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    var item = jsonData.items.find(i => i.itemId === pm.collectionVariables.get(\"itemId3\"));",
+              "    pm.expect(item.quantity).to.equal(3);",
+              "});",
+              "",
+              "pm.test(\"Total amount updated\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    // 999.99 + 75.00 + (29.99 * 3) = 1164.96",
+              "    pm.expect(jsonData.totalAmount).to.equal(1164.96);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 3\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items/{{itemId3}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}", "items", "{{itemId3}}"]
+        },
+        "description": "Updates the quantity of an item (phone cases from 2 to 3)"
+      },
+      "response": []
+    },
+    {
+      "name": "8. Remove Item from Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Item removed\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.items).to.have.lengthOf(2);",
+              "});",
+              "",
+              "pm.test(\"Total amount updated\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    // 999.99 + 75.00 = 1074.99",
+              "    pm.expect(jsonData.totalAmount).to.equal(1074.99);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items/{{itemId3}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}", "items", "{{itemId3}}"]
+        },
+        "description": "Removes an item (phone cases) from the cart"
+      },
+      "response": []
+    },
+    {
+      "name": "9. Delete Cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "carts", "{{cartId}}"]
+        },
+        "description": "Deletes the entire cart"
+      },
+      "response": []
+    },
+    {
+      "name": "Error Scenarios",
+      "item": [
+        {
+          "name": "Get Non-existent Cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error response format\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "    pm.expect(jsonData.error).to.have.property('code');",
+                  "    pm.expect(jsonData.error).to.have.property('message');",
+                  "    pm.expect(jsonData.error).to.have.property('statusCode');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/carts/cart_nonexistent",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "carts", "cart_nonexistent"]
+            },
+            "description": "Attempts to retrieve a non-existent cart"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Item with Invalid Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productName\": \"\",\n  \"productType\": \"DEVICE\",\n  \"price\": 999.99,\n  \"quantity\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "carts", "{{cartId}}", "items"]
+            },
+            "description": "Attempts to add an item with empty product name"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Item with Invalid Quantity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items/{{itemId1}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "carts", "{{cartId}}", "items", "{{itemId1}}"]
+            },
+            "description": "Attempts to update item quantity to 0 (invalid)"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Non-existent Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/carts/{{cartId}}/items/item_nonexistent",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "carts", "{{cartId}}", "items", "item_nonexistent"]
+            },
+            "description": "Attempts to remove a non-existent item"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
