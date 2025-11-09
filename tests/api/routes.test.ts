@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import request from 'supertest';
 import express from 'express';
 import { CartService } from '../../src/application/CartService.js';
@@ -5,6 +6,7 @@ import { SalesforceCartClient } from '../../src/infrastructure/SalesforceCartCli
 import { InMemoryCartStore } from '../../src/infrastructure/InMemoryCartStore.js';
 import { createRouter } from '../../src/api/routes.js';
 import { errorHandler } from '../../src/api/middleware/errorHandler.js';
+import { ContextExpiredError } from "../../src/domain/errors";
 
 describe('API Routes', () => {
   let app: express.Application;
@@ -364,7 +366,9 @@ describe('API Routes', () => {
         });
 
       // Expire context
-      salesforceClient._expireContext(cartId);
+      jest.spyOn(salesforceClient, 'getCartById').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
 
       // Should still work (context gets refreshed)
       const response = await request(app)

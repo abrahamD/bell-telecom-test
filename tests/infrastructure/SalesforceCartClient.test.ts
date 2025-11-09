@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { SalesforceCartClient } from '../../src/infrastructure/SalesforceCartClient.js';
 import { ContextExpiredError, CartNotFoundError } from '../../src/domain/errors.js';
 
@@ -22,7 +23,7 @@ describe('SalesforceCartClient', () => {
 
     it('should store cart in internal storage', () => {
       client.createCart('cart_123');
-      expect(client._hasCart('cart_123')).toBe(true);
+      expect(client.getCartById('cart_123')).toBeDefined();
     });
   });
 
@@ -80,7 +81,8 @@ describe('SalesforceCartClient', () => {
 
     it('should throw ContextExpiredError if context has expired', () => {
       client.createCart('cart_123');
-      client._expireContext('cart_123');
+
+      jest.useFakeTimers().setSystemTime(Date.now() + 1000);
 
       expect(() => {
         client.addItemToCart('cart_123', {
@@ -91,6 +93,8 @@ describe('SalesforceCartClient', () => {
           quantity: 1,
         });
       }).toThrow(ContextExpiredError);
+
+      jest.useRealTimers();
     });
   });
 
@@ -119,11 +123,14 @@ describe('SalesforceCartClient', () => {
 
     it('should throw ContextExpiredError if context has expired', () => {
       client.createCart('cart_123');
-      client._expireContext('cart_123');
+
+      jest.useFakeTimers().setSystemTime(Date.now() + 1000);
 
       expect(() => {
         client.getCartById('cart_123');
       }).toThrow(ContextExpiredError);
+
+      jest.useRealTimers();
     });
   });
 
@@ -161,11 +168,14 @@ describe('SalesforceCartClient', () => {
         price: 999.99,
         quantity: 1,
       });
-      client._expireContext('cart_123');
+
+      jest.useFakeTimers().setSystemTime(Date.now() + 1000);
 
       expect(() => {
         client.updateItemQuantity('cart_123', 'item_456', 3);
       }).toThrow(ContextExpiredError);
+
+      jest.useRealTimers();
     });
   });
 
@@ -203,11 +213,14 @@ describe('SalesforceCartClient', () => {
         price: 999.99,
         quantity: 1,
       });
-      client._expireContext('cart_123');
+
+      jest.useFakeTimers().setSystemTime(Date.now() + 1000);
 
       expect(() => {
         client.removeItemFromCart('cart_123', 'item_456');
       }).toThrow(ContextExpiredError);
+
+      jest.useRealTimers();
     });
   });
 
@@ -216,7 +229,7 @@ describe('SalesforceCartClient', () => {
       client.createCart('cart_123');
       client.deleteCart('cart_123');
 
-      expect(client._hasCart('cart_123')).toBe(false);
+      expect(() => client.getCartById('cart_123')).toThrow(CartNotFoundError);
     });
 
     it('should throw CartNotFoundError for non-existent cart', () => {
@@ -236,7 +249,8 @@ describe('SalesforceCartClient', () => {
         price: 999.99,
         quantity: 1,
       });
-      client._expireContext('cart_123');
+
+      jest.useFakeTimers().setSystemTime(Date.now() + 1000);
 
       const cart = client.refreshContext('cart_123');
 
@@ -247,6 +261,8 @@ describe('SalesforceCartClient', () => {
       expect(() => {
         client.getCartById('cart_123');
       }).not.toThrow();
+
+      jest.useRealTimers();
     });
 
     it('should throw CartNotFoundError for non-existent cart', () => {
@@ -289,14 +305,13 @@ describe('SalesforceCartClient', () => {
         quantity: 1,
       });
 
-      client._expireContext('cart_123');
-
-      // Cart data should still exist in storage
-      expect(client._hasCart('cart_123')).toBe(true);
+      jest.useFakeTimers().setSystemTime(Date.now() + 1000);
 
       // Can refresh and access data
       const cart = client.refreshContext('cart_123');
       expect(cart.items).toHaveLength(1);
+
+      jest.useRealTimers();
     });
   });
 });

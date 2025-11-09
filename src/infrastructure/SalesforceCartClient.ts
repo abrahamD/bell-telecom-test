@@ -231,21 +231,4 @@ export class SalesforceCartClient {
       lastAccessedAt: cartData.lastAccessedAt,
     });
   }
-
-  /**
-   * Helper method for testing: manually expire a cart's context
-   */
-  _expireContext(cartId: string): void {
-    const cartData = this.storage.get(cartId);
-    if (cartData) {
-      cartData.contextExpiresAt = new Date(Date.now() - 1000);
-    }
-  }
-
-  /**
-   * Helper method for testing: check if cart exists in storage
-   */
-  _hasCart(cartId: string): boolean {
-    return this.storage.has(cartId);
-  }
 }

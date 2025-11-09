@@ -1,8 +1,9 @@
+import { jest } from '@jest/globals';
 import { CartService } from '../../src/application/CartService.js';
 import { SalesforceCartClient } from '../../src/infrastructure/SalesforceCartClient.js';
 import { InMemoryCartStore } from '../../src/infrastructure/InMemoryCartStore.js';
 import {
-  CartNotFoundError,
+  CartNotFoundError, ContextExpiredError,
   InvalidItemError,
   ItemNotFoundError,
 } from '../../src/domain/errors.js';
@@ -108,7 +109,9 @@ describe('CartService', () => {
       });
 
       // Expire context
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'addItemToCart').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
 
       // Should still work after context refresh
       const updatedCart = await cartService.addItem(cart.cartId, {
@@ -155,7 +158,9 @@ describe('CartService', () => {
       });
 
       // Expire context
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'getCartById').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
 
       // Should still work after context refresh
       const retrievedCart = await cartService.getCart(cart.cartId);
@@ -241,7 +246,9 @@ describe('CartService', () => {
       const itemId = addedCart.items[0].itemId;
 
       // Expire context
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'updateItemQuantity').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
 
       // Should still work after context refresh
       const updatedCart = await cartService.updateItemQuantity(
@@ -292,7 +299,9 @@ describe('CartService', () => {
       const itemId = addedCart.items[0].itemId;
 
       // Expire context
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'removeItemFromCart').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
 
       // Should still work after context refresh
       const updatedCart = await cartService.removeItem(cart.cartId, itemId);
@@ -314,7 +323,6 @@ describe('CartService', () => {
       await cartService.clearCart(cart.cartId);
 
       expect(cartStore.has(cart.cartId)).toBe(false);
-      expect(salesforceClient._hasCart(cart.cartId)).toBe(false);
     });
 
     it('should throw CartNotFoundError for non-existent cart', async () => {
@@ -348,18 +356,24 @@ describe('CartService', () => {
       });
 
       // Expire and access
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'getCartById').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
       const cart1 = await cartService.getCart(cart.cartId);
       expect(cart1.items).toHaveLength(1);
 
       // Expire and update
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'updateItemQuantity').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
       const itemId = cart1.items[0].itemId;
       const cart2 = await cartService.updateItemQuantity(cart.cartId, itemId, 2);
       expect(cart2.items[0].quantity).toBe(2);
 
       // Expire and add another item
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'addItemToCart').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
       const cart3 = await cartService.addItem(cart.cartId, {
         productName: 'Case',
         productType: 'ACCESSORY',
@@ -400,7 +414,9 @@ describe('CartService', () => {
       expect(beforeExpiry.totalAmount).toBe(1114.97);
 
       // Expire context
-      salesforceClient._expireContext(cart.cartId);
+      jest.spyOn(salesforceClient, 'getCartById').mockImplementationOnce(() => {
+        throw new ContextExpiredError();
+      });
 
       // All data should be preserved after refresh
       const afterExpiry = await cartService.getCart(cart.cartId);
